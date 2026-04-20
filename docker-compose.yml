@@ -1,0 +1,28 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: classicmodels-mysql
+    restart: unless-stopped
+    ports:
+      - "3306:3306" # Change to "3337:3306" if port 3306 is already in use.
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: classicmodels
+    volumes:
+      # Download the classicmodels SQL script from the MySQL Tutorial sample database page
+      # and rename it to `init.sql` in this project root so MySQL imports it on first startup.
+      - ./mysqlsampledatabase.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+volumes:
+  mysql_data:
